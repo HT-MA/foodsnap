@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { analyzeFood } from '../utils/analyzeFood'
+import { analyzeFood, analyzeMealType } from '../utils/analyzeFood'
 import { saveRecord, updateRecord, generateId } from '../utils/storage'
 
 export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
@@ -8,21 +8,31 @@ export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
   const [imageBase64, setImageBase64] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState(null)
+  const [mealType, setMealType] = useState('snack')
   const fileInputRef = useRef(null)
 
   const isEdit = !!editRecord
+
+  const mealTypes = [
+    { key: 'breakfast', label: '🌅 早餐', time: '5:00-10:00' },
+    { key: 'lunch', label: '☀️ 午餐', time: '10:00-14:00' },
+    { key: 'dinner', label: '🌙 晚餐', time: '17:00-21:00' },
+    { key: 'snack', label: '🍪 零食', time: '其他时间' },
+  ]
 
   useEffect(() => {
     if (isOpen && editRecord) {
       setDescription(editRecord.description || '')
       setImagePreview(editRecord.image || null)
       setImageBase64(editRecord.image || null)
+      setMealType(editRecord.mealType || 'snack')
       setResult(null)
       setSubmitting(false)
     } else if (isOpen) {
       setDescription('')
       setImagePreview(null)
       setImageBase64(null)
+      setMealType(analyzeMealType(''))
       setResult(null)
       setSubmitting(false)
     }
@@ -50,6 +60,7 @@ export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
 
     setTimeout(() => {
       const analysis = analyzeFood(description)
+      const detectedMealType = analyzeMealType(description)
 
       if (isEdit) {
         updateRecord(editRecord.id, {
@@ -58,6 +69,7 @@ export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
           type: analysis.type,
           score: analysis.score,
           comment: analysis.comment,
+          mealType: mealType,
         })
       } else {
         const record = {
@@ -67,6 +79,7 @@ export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
           type: analysis.type,
           score: analysis.score,
           comment: analysis.comment,
+          mealType: mealType,
           createdAt: new Date().toISOString(),
         }
         saveRecord(record)
@@ -105,10 +118,10 @@ export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
     >
       <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" />
 
-      <div className="relative bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-3xl shadow-2xl z-10 max-h-[90vh] overflow-y-auto animate-slide-up">
-        <div className="sticky top-0 bg-white rounded-t-3xl z-10 px-6 pt-5 pb-3 border-b border-gray-100">
+      <div className="relative bg-white dark:bg-gray-800 w-full sm:max-w-md sm:rounded-2xl rounded-t-3xl shadow-2xl z-10 max-h-[90vh] overflow-y-auto animate-slide-up">
+        <div className="sticky top-0 bg-white dark:bg-gray-800 rounded-t-3xl z-10 px-6 pt-5 pb-3 border-b border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-gray-800">
+            <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">
               {result
                 ? '分析完成'
                 : isEdit
@@ -119,9 +132,9 @@ export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
             {!submitting && (
               <button
                 onClick={handleClose}
-                className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+                className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-500 dark:text-gray-400" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
                 </svg>
               </button>
@@ -133,7 +146,7 @@ export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
           <div className="p-6 space-y-5">
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="relative cursor-pointer rounded-2xl border-2 border-dashed border-gray-200 hover:border-primary-300 hover:bg-primary-50/50 transition-all duration-200 overflow-hidden"
+              className="relative cursor-pointer rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-600 hover:border-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-all duration-200 overflow-hidden"
             >
               {imagePreview ? (
                 <div className="relative">
@@ -149,12 +162,12 @@ export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center py-10 text-gray-400">
+                <div className="flex flex-col items-center justify-center py-10 text-gray-400 dark:text-gray-500">
                   <svg xmlns="http://www.w3.org/2000/svg" className="w-10 h-10 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                   <span className="text-sm">点击上传食物图片</span>
-                  <span className="text-xs mt-1 text-gray-300">支持 JPG、PNG 格式</span>
+                  <span className="text-xs mt-1 text-gray-300 dark:text-gray-500">支持 JPG、PNG 格式</span>
                 </div>
               )}
               <input
@@ -167,7 +180,28 @@ export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+                餐次
+              </label>
+              <div className="grid grid-cols-4 gap-2">
+                {mealTypes.map((type) => (
+                  <button
+                    key={type.key}
+                    onClick={() => setMealType(type.key)}
+                    className={`py-2.5 px-2 rounded-xl text-xs font-medium transition-all ${
+                      mealType === type.key
+                        ? 'bg-primary-500 text-white shadow-md'
+                        : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                    }`}
+                  >
+                    {type.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
                 食物描述
               </label>
               <textarea
@@ -175,7 +209,7 @@ export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="例如：番茄炒蛋、红烧牛肉面..."
                 rows={3}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 outline-none resize-none text-sm text-gray-700 placeholder-gray-300 transition-all duration-200"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 outline-none resize-none text-sm text-gray-700 dark:text-gray-100 placeholder-gray-300 dark:placeholder-gray-500 transition-all duration-200"
               />
             </div>
 
@@ -200,32 +234,41 @@ export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
         ) : (
           <div className="p-6">
             <div className="text-center mb-6">
-              <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-primary-100 to-emerald-100 flex items-center justify-center animate-bounce-once">
+              <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-br from-primary-100 dark:from-primary-900/50 to-emerald-100 dark:to-emerald-900/50 flex items-center justify-center animate-bounce-once">
                 <span className="text-3xl">{isEdit ? '✏️' : '✅'}</span>
               </div>
-              <p className="text-gray-800 font-semibold">
+              <p className="text-gray-800 dark:text-gray-100 font-semibold">
                 {isEdit ? '修改成功！' : '记录成功！'}
               </p>
             </div>
 
-            <div className="bg-gray-50 rounded-2xl p-5 space-y-4">
+            <div className="bg-gray-50 dark:bg-gray-700 rounded-2xl p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-500">食物类型</span>
+                <span className="text-sm text-gray-500 dark:text-gray-400">食物类型</span>
                 <span className={`inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium ${
                   result.type === 'meat'
-                    ? 'bg-orange-50 text-orange-600'
-                    : 'bg-green-50 text-green-600'
+                    ? 'bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400'
+                    : 'bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400'
                 }`}>
                   {result.type === 'meat' ? '🥩 肉食' : '🥬 素食'}
                 </span>
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-gray-200 dark:bg-gray-600" />
 
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-500">健康评分</span>
+                <span className="text-sm text-gray-500 dark:text-gray-400">餐次</span>
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                  {mealTypes.find(m => m.key === mealType)?.label || '🍪 零食'}
+                </span>
+              </div>
+
+              <div className="h-px bg-gray-200 dark:bg-gray-600" />
+
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-500 dark:text-gray-400">健康评分</span>
                 <div className="flex items-center gap-2">
-                  <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
+                  <div className="w-24 h-2 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-700 ${
                         result.score >= 80 ? 'bg-green-400' : result.score >= 60 ? 'bg-yellow-400' : 'bg-red-400'
@@ -241,11 +284,11 @@ export default function UploadModal({ isOpen, onClose, onSaved, editRecord }) {
                 </div>
               </div>
 
-              <div className="h-px bg-gray-200" />
+              <div className="h-px bg-gray-200 dark:bg-gray-600" />
 
               <div>
-                <span className="text-sm text-gray-500">AI 评价</span>
-                <p className="text-sm text-gray-700 mt-1.5 bg-white rounded-xl p-3 border border-gray-100">
+                <span className="text-sm text-gray-500 dark:text-gray-400">AI 评价</span>
+                <p className="text-sm text-gray-700 dark:text-gray-200 mt-1.5 bg-white dark:bg-gray-800 rounded-xl p-3 border border-gray-100 dark:border-gray-600">
                   🤖 {result.comment}
                 </p>
               </div>

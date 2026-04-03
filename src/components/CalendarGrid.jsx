@@ -67,17 +67,17 @@ export default function CalendarGrid({ year, month, checkedDates, onDateClick, s
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-4">
       <div className="grid grid-cols-7 gap-1 mb-2">
         {WEEK_HEADERS.map((d) => (
-          <div key={d} className="text-center text-xs font-medium text-gray-400 py-1">
+          <div key={d} className="text-center text-xs font-medium text-gray-400 dark:text-gray-500 py-1">
             {d}
           </div>
         ))}
       </div>
 
       <div className="grid grid-cols-7 gap-1">
-        {weeks.map((week, wi) => (
+        {weeks.map((week, wi) =>
           week.map((day, di) => {
             if (day === null) {
               return <div key={`empty-${wi}-${di}`} className="aspect-square" />
@@ -97,10 +97,10 @@ export default function CalendarGrid({ year, month, checkedDates, onDateClick, s
                   ${selected
                     ? 'bg-primary-500 text-white shadow-md shadow-primary-200'
                     : checked
-                      ? 'bg-primary-50 text-primary-700 hover:bg-primary-100'
+                      ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-900/50'
                       : today
-                        ? 'bg-gray-50 text-gray-800 ring-2 ring-primary-300 hover:bg-gray-100'
-                        : 'text-gray-600 hover:bg-gray-50'
+                        ? 'bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-100 ring-2 ring-primary-300 dark:ring-primary-600 hover:bg-gray-100 dark:hover:bg-gray-600'
+                        : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                   }
                 `}
               >
@@ -114,7 +114,7 @@ export default function CalendarGrid({ year, month, checkedDates, onDateClick, s
               </button>
             )
           })
-        ))}
+        )}
       </div>
     </div>
   )

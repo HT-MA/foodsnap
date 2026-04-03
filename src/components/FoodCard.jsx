@@ -18,16 +18,23 @@ export default function FoodCard({ record, onDelete, onEdit }) {
       : 'stroke-red-400'
 
   const scoreBg = record.score >= 80
-    ? 'bg-green-50'
+    ? 'bg-green-50 dark:bg-green-900/30'
     : record.score >= 60
-      ? 'bg-yellow-50'
-      : 'bg-red-50'
+      ? 'bg-yellow-50 dark:bg-yellow-900/30'
+      : 'bg-red-50 dark:bg-red-900/30'
 
   const circumference = 2 * Math.PI * 18
   const strokeDashoffset = circumference - (record.score / 100) * circumference
 
+  const mealTypeLabels = {
+    breakfast: '🌅 早餐',
+    lunch: '☀️ 午餐',
+    dinner: '🌙 晚餐',
+    snack: '🍪 零食',
+  }
+
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:-translate-y-1 hover:shadow-lg transition-all duration-300 group relative">
+    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden hover:-translate-y-1 hover:shadow-lg transition-all duration-300 group relative">
       <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
         <button
           onClick={() => onEdit && onEdit(record)}
@@ -49,7 +56,7 @@ export default function FoodCard({ record, onDelete, onEdit }) {
         </button>
       </div>
 
-      <div className="h-44 overflow-hidden bg-gray-100">
+      <div className="h-44 overflow-hidden bg-gray-100 dark:bg-gray-700">
         {record.image ? (
           <img
             src={record.image}
@@ -57,7 +64,7 @@ export default function FoodCard({ record, onDelete, onEdit }) {
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-primary-100 via-primary-50 to-emerald-100 flex items-center justify-center">
+          <div className="w-full h-full bg-gradient-to-br from-primary-100 via-primary-50 to-emerald-100 dark:from-gray-700 dark:via-gray-700 dark:to-gray-700 flex items-center justify-center">
             <span className="text-5xl opacity-60">🍽️</span>
           </div>
         )}
@@ -66,7 +73,7 @@ export default function FoodCard({ record, onDelete, onEdit }) {
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <h3 className="font-bold text-gray-800 text-base truncate">
+            <h3 className="font-bold text-gray-800 dark:text-gray-100 text-base truncate">
               {title}
             </h3>
             <div className="flex items-center gap-1.5 mt-1">
@@ -79,7 +86,7 @@ export default function FoodCard({ record, onDelete, onEdit }) {
 
           <div className={`flex-shrink-0 w-14 h-14 rounded-2xl ${scoreBg} flex items-center justify-center relative`}>
             <svg className="w-14 h-14 -rotate-90" viewBox="0 0 44 44">
-              <circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" strokeWidth="3" className="text-gray-100" />
+              <circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" strokeWidth="3" className="text-gray-100 dark:text-gray-700" />
               <circle cx="22" cy="22" r="18" fill="none" strokeWidth="3" strokeLinecap="round" className={scoreRing} strokeDasharray={circumference} strokeDashoffset={strokeDashoffset} />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -88,17 +95,20 @@ export default function FoodCard({ record, onDelete, onEdit }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 mt-3">
+        <div className="flex items-center gap-2 mt-3 flex-wrap">
           <span
             className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium ${
               record.type === 'meat'
-                ? 'bg-orange-50 text-orange-600'
-                : 'bg-green-50 text-green-600'
+                ? 'bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400'
+                : 'bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400'
             }`}
           >
             {record.type === 'meat' ? '🥩 肉食' : '🥬 素食'}
           </span>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs bg-primary-50 text-primary-600 font-medium">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 font-medium">
+            {mealTypeLabels[record.mealType] || '🍪 零食'}
+          </span>
+          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 font-medium">
             🤖 {record.comment}
           </span>
         </div>

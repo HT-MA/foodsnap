@@ -15,3 +15,31 @@ export function analyzeFood(description) {
     comment,
   }
 }
+
+export function analyzeMealType(description) {
+  const breakfastKeywords = ['早餐', '早饭', '豆浆', '油条', '包子', '馒头', '粥', '煎饼', '面包', '牛奶', '麦片', '鸡蛋', '三明治']
+  const lunchKeywords = ['午餐', '中饭', '午饭']
+  const dinnerKeywords = ['晚餐', '晚饭', '夜宵']
+  const snackKeywords = ['零食', '小吃', '点心', '水果', '坚果', '酸奶']
+
+  const desc = description.toLowerCase()
+  
+  if (breakfastKeywords.some(k => desc.includes(k)) || breakfastKeywords.some(k => description.includes(k))) {
+    return 'breakfast'
+  }
+  if (lunchKeywords.some(k => desc.includes(k)) || lunchKeywords.some(k => description.includes(k))) {
+    return 'lunch'
+  }
+  if (dinnerKeywords.some(k => desc.includes(k)) || dinnerKeywords.some(k => description.includes(k))) {
+    return 'dinner'
+  }
+  if (snackKeywords.some(k => desc.includes(k)) || snackKeywords.some(k => description.includes(k))) {
+    return 'snack'
+  }
+  
+  const hour = new Date().getHours()
+  if (hour >= 5 && hour < 10) return 'breakfast'
+  if (hour >= 10 && hour < 14) return 'lunch'
+  if (hour >= 17 && hour < 21) return 'dinner'
+  return 'snack'
+}
