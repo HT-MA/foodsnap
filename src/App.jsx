@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import FoodCard from './components/FoodCard'
-import UploadModal from './components/UploadModal'
+import FoodEntry from './components/FoodEntry'
 import CalendarPage from './pages/Calendar'
-import StatsPage from './pages/Stats'
+import StatsDashboard from './components/StatsDashboard'
 import SettingsPage from './pages/Settings'
 import { getRecords, deleteRecord, getGoal } from './utils/storage'
 import { resetMockData } from './utils/mockData'
 import { useTheme } from './ThemeContext'
+import GoalProgress from './components/GoalProgress'
 
 function getTodaySummary(stats, goal) {
   if (stats.total === 0) return null
@@ -416,7 +417,7 @@ export default function App() {
             />
           )}
           {activeTab === 'stats' && (
-            <StatsPage records={records} />
+            <StatsDashboard records={records} />
           )}
           {activeTab === 'settings' && (
             <SettingsPage />
@@ -457,7 +458,7 @@ export default function App() {
         </div>
       </nav>
 
-      <UploadModal
+      <FoodEntry
         isOpen={modalOpen}
         onClose={handleModalClose}
         onSaved={handleSaved}
